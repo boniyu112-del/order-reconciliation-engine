@@ -1,4 +1,6 @@
-﻿# Order Reconciliation Engine V1.1
+# Order Reconciliation Engine V1.1
+
+[![Python Tests](https://github.com/boniyu112-del/order-reconciliation-engine/actions/workflows/python-tests.yml/badge.svg)](https://github.com/boniyu112-del/order-reconciliation-engine/actions/workflows/python-tests.yml)
 
 Python | SDD | TDD | AI-Assisted Development
 
