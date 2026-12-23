@@ -8,12 +8,26 @@ A Python-based order reconciliation engine developed using structured software e
 
 ## Engineering Results
 
-- V1.1: 104 automated tests passed
+- V1.1: 117 automated tests passed
 - V1.0: 69 regression tests passed
 - 15 Windows performance measurements verified
 - 14 V1.0 snapshot files verified using SHA256
 - Independent review: CONDITIONAL PASS
 - Production release: NOT APPROVED
+
+## MCP integration
+
+The 117 tests comprise 81 original V1.1 core tests, 23 API and database extension tests and 13 MCP tests. The first two groups formed the previous 104-test baseline.
+
+Codex Agent requests tools through an MCP Client. The client starts the local MCP Server (`mcp_server.history_candidate`) over STDIO. All three real Agent calls succeeded with simulated orders where applicable.
+
+| Tool | Observed result |
+| --- | --- |
+| `get_server_info` | V1.1, read-only, ready |
+| `calculate_reconciliation` | In-memory comparison, net difference 15 |
+| `get_reconciliation_history` | Local API lookup, record 11, net difference 10 |
+
+Both comparisons reported amount mismatches. Production deployment remains **NOT APPROVED**.
 
 ## Docker API Deployment
 
@@ -27,9 +41,9 @@ The project includes a locally verified Docker API deployment.
 - Read-only root filesystem
 - Localhost-only API and database ports
 
-Verified integration results:
+Historical Docker API integration results:
 
-- Python automated tests: 104/104 PASS
+- Python automated tests: 104/104 PASS (pre-MCP Docker baseline)
 - HTTP authentication checks: 6/6 PASS
 - Hardened Docker regression: 8/8 PASS
 - PostgreSQL read/write integration: PASS
@@ -44,6 +58,9 @@ Production release remains NOT APPROVED.
 
 ## Documentation
 
+- [MCP 使用指南](docs/MCP_GUIDE.md)
+- [MCP 阶段验收报告](docs/MCP_ACCEPTANCE_REPORT.md)
+
 - [PRD](docs/v1.1/PRD.md)
 - [SPEC](docs/v1.1/SPEC.md)
 - [PLAN](docs/v1.1/PLAN.md)
@@ -54,7 +71,7 @@ Production release remains NOT APPROVED.
 
 本项目是基于 Python 的订单对账引擎，采用 SDD、TDD 和 AI 辅助开发流程。
 
-V1.1 已通过 104 项自动化测试，并完成性能验证、独立评审和快照恢复演练。
+V1.1 已通过 117 项自动化测试，并完成性能验证、独立评审和快照恢复演练。
 
 当前工程验收结果为 CONDITIONAL PASS，尚未批准生产发布。
 
@@ -66,7 +83,7 @@ V1.1 已通过 104 项自动化测试，并完成性能验证、独立评审和�
 - Windows (verified environment)
 - Git (optional, for cloning)
 
-The project uses Python standard-library modules for its core implementation and automated tests. No third-party packages are required for the verified test commands.
+The core uses the Python standard library. Run the full suite in the prepared project virtual environment with API, database and MCP dependencies available.
 
 ### Clone the Repository / 克隆项目
 
@@ -78,19 +95,19 @@ cd order-reconciliation-engine
 ### Run Automated Tests / 运行自动化测试
 
 ```powershell
-python -B -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -B -m unittest discover -s tests -v
 ```
 
 Verified result:
 
-- 104 tests passed
+- 117 tests passed
 - Exit code: 0
 - Python 3.13.14 on Windows
 
 ### Run Performance Benchmark / 运行性能测试
 
 ```powershell
-python -B -S -m tests.benchmark_orders
+.\.venv\Scripts\python.exe -B -S -m tests.benchmark_orders
 ```
 
 Latest verified benchmark:
@@ -150,7 +167,7 @@ Historical RED/GREEN execution logs and a real JavaScript consumer integration t
 
 本项目展示从需求定义、技术规格、Python 实现、自动化测试到独立工程评审的完整开发流程。
 
-项目已经在 Windows + Python 3.13.14 环境下完成104项自动化测试及15次性能测量验证。
+项目已经在 Windows + Python 3.13.14 环境下完成117项自动化测试及15次性能测量验证。
 
 核心价值不仅在于实现订单对账功能，还在于通过 SDD、TDD、Git 版本控制、SHA256 校验及独立评审提高软件开发过程的可追溯性与可验证性。
 
