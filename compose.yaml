@@ -1,0 +1,7 @@
+﻿services:
+  reconciliation-tests:
+    image: order-reconciliation:v1.1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -B -m unittest discover -s tests -v
