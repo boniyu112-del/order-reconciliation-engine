@@ -1,7 +1,12 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from psycopg import OperationalError
 
 from src.reconciliation import reconcile_orders
+from src.reconciliation_store import (
+    save_reconciliation_run,
+    get_reconciliation_run,
+)
 
 
 app = FastAPI(
@@ -26,3 +31,54 @@ def reconcile(request: ReconcileRequest):
         request.orders_a,
         request.orders_b,
     )
+
+
+@app.post("/reconcile/save")
+def reconcile_and_save(request: ReconcileRequest):
+    request_data = request.model_dump()
+
+    result = reconcile_orders(
+        request.orders_a,
+        request.orders_b,
+    )
+
+    try:
+        record_id = save_reconciliation_run(
+            request_data,
+            result,
+        )
+    except OperationalError:
+        raise HTTPException(
+            status_code=503,
+            detail="Database temporarily unavailable",
+        ) from None
+
+    return {
+        "id": record_id,
+        "result": result,
+    }
+
+
+@app.get("/reconcile/history/{record_id}")
+def reconciliation_history(record_id: int):
+    if record_id <= 0:
+        raise HTTPException(
+            status_code=422,
+            detail="Record ID must be positive",
+        )
+
+    try:
+        record = get_reconciliation_run(record_id)
+    except OperationalError:
+        raise HTTPException(
+            status_code=503,
+            detail="Database temporarily unavailable",
+        ) from None
+
+    if record is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Reconciliation record not found",
+        )
+
+    return record
