@@ -8,12 +8,39 @@ A Python-based order reconciliation engine developed using structured software e
 
 ## Engineering Results
 
-- V1.1: 81 automated tests passed
+- V1.1: 104 automated tests passed
 - V1.0: 69 regression tests passed
 - 15 Windows performance measurements verified
 - 14 V1.0 snapshot files verified using SHA256
 - Independent review: CONDITIONAL PASS
 - Production release: NOT APPROVED
+
+## Docker API Deployment
+
+The project includes a locally verified Docker API deployment.
+
+- FastAPI REST API
+- PostgreSQL 17 persistence
+- API Key authentication
+- Docker Compose orchestration
+- Non-root API container
+- Read-only root filesystem
+- Localhost-only API and database ports
+
+Verified integration results:
+
+- Python automated tests: 104/104 PASS
+- HTTP authentication checks: 6/6 PASS
+- Hardened Docker regression: 8/8 PASS
+- PostgreSQL read/write integration: PASS
+- API restart and historical record recovery: PASS
+
+Deployment guide:
+
+[Docker Deployment Guide](docs/DEPLOYMENT.md)
+
+Deployment scope: verified local environment only.
+Production release remains NOT APPROVED.
 
 ## Documentation
 
@@ -27,7 +54,7 @@ A Python-based order reconciliation engine developed using structured software e
 
 本项目是基于 Python 的订单对账引擎，采用 SDD、TDD 和 AI 辅助开发流程。
 
-V1.1 已通过 81 项自动化测试，并完成性能验证、独立评审和快照恢复演练。
+V1.1 已通过 104 项自动化测试，并完成性能验证、独立评审和快照恢复演练。
 
 当前工程验收结果为 CONDITIONAL PASS，尚未批准生产发布。
 
@@ -56,7 +83,7 @@ python -B -m unittest discover -s tests -v
 
 Verified result:
 
-- 81 tests passed
+- 104 tests passed
 - Exit code: 0
 - Python 3.13.14 on Windows
 
@@ -123,7 +150,7 @@ Historical RED/GREEN execution logs and a real JavaScript consumer integration t
 
 本项目展示从需求定义、技术规格、Python 实现、自动化测试到独立工程评审的完整开发流程。
 
-项目已经在 Windows + Python 3.13.14 环境下完成81项自动化测试及15次性能测量验证。
+项目已经在 Windows + Python 3.13.14 环境下完成104项自动化测试及15次性能测量验证。
 
 核心价值不仅在于实现订单对账功能，还在于通过 SDD、TDD、Git 版本控制、SHA256 校验及独立评审提高软件开发过程的可追溯性与可验证性。
 
