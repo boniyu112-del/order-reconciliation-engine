@@ -1,4 +1,8 @@
-from fastapi import FastAPI, HTTPException
+import os
+import hmac
+
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 from psycopg import OperationalError
 
@@ -15,6 +19,34 @@ app = FastAPI(
 )
 
 
+api_key_header = APIKeyHeader(
+    name="X-API-Key",
+    auto_error=False,
+)
+
+
+def require_api_key(
+    supplied_key: str | None = Depends(api_key_header),
+):
+    expected_key = os.environ.get("RECONCILIATION_API_KEY")
+
+    if not expected_key:
+        raise HTTPException(
+            status_code=503,
+            detail="API authentication is not configured",
+        )
+
+    if not supplied_key or not hmac.compare_digest(
+        supplied_key,
+        expected_key,
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key",
+        )
+
+
+
 class ReconcileRequest(BaseModel):
     orders_a: list[object]
     orders_b: list[object]
@@ -25,7 +57,7 @@ def health_check():
     return {"status": "ok"}
 
 
-@app.post("/reconcile")
+@app.post("/reconcile", dependencies=[Depends(require_api_key)])
 def reconcile(request: ReconcileRequest):
     return reconcile_orders(
         request.orders_a,
@@ -33,7 +65,7 @@ def reconcile(request: ReconcileRequest):
     )
 
 
-@app.post("/reconcile/save")
+@app.post("/reconcile/save", dependencies=[Depends(require_api_key)])
 def reconcile_and_save(request: ReconcileRequest):
     request_data = request.model_dump()
 
@@ -59,7 +91,7 @@ def reconcile_and_save(request: ReconcileRequest):
     }
 
 
-@app.get("/reconcile/history/{record_id}")
+@app.get("/reconcile/history/{record_id}", dependencies=[Depends(require_api_key)])
 def reconciliation_history(record_id: int):
     if record_id <= 0:
         raise HTTPException(
