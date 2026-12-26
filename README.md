@@ -31,14 +31,23 @@ The V1.2 milestone covers offline acceptance of the **SQLAlchemy 2.x** metadata 
 
 ```mermaid
 flowchart TD
-    Codex[Codex] --> Client[MCP Client]
-    Client -->|Local STDIO| Server["MCP Server / history_candidate"]
-    Server -->|calculate_reconciliation| Core["Python Core / reconcile_orders"]
-    Server -->|get_reconciliation_history / authenticated GET| API[FastAPI]
-    HTTP[HTTP clients] --> API
-    API -->|Compare orders| Core
-    API -->|Save or fetch a run| Store[Reconciliation store]
-    Store -->|Database connection| DB[(PostgreSQL 17)]
+    A[Codex]
+    B[MCP Client]
+    C[MCP Server]
+    D[Python Core]
+    E[FastAPI]
+    F[HTTP Clients]
+    G[Reconciliation Store]
+    H[PostgreSQL 17]
+
+    A --> B
+    B -->|STDIO| C
+    C -->|Calculate| D
+    C -->|Authenticated history lookup| E
+    F --> E
+    E -->|Compare| D
+    E -->|Save or fetch| G
+    G --> H
 ```
 
 The MCP server answers `get_server_info` locally. Its history tool reads a saved result through the API. Only the API persistence path uses the database store.
