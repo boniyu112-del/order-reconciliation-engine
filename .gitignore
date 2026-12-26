@@ -23,3 +23,6 @@ __pycache__/
 *token*
 *secret*
 *cookie*
+/.venv-migrations/
+/a24-work/
+*.bak.*
