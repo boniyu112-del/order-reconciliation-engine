@@ -1,19 +1,53 @@
-# Order Reconciliation Engine V1.1
+# Order Reconciliation Engine
+
+**AI-Assisted Backend Engineering & MCP Integration**
 
 [![Python Tests](https://github.com/boniyu112-del/order-reconciliation-engine/actions/workflows/python-tests.yml/badge.svg)](https://github.com/boniyu112-del/order-reconciliation-engine/actions/workflows/python-tests.yml)
 
-Python | SDD | TDD | AI-Assisted Development
+Compare order amounts, flag mismatches, and retrieve saved reconciliation runs. Codex can run the comparison in memory through MCP. FastAPI also exposes the same Python core to HTTP clients and can persist results in PostgreSQL.
 
-A Python-based order reconciliation engine developed using structured software engineering practices.
+**V1.1 review** -- CONDITIONAL PASS / **Production release** -- NOT APPROVED
 
-## Engineering Results
+## Engineering results
 
-- V1.1: 117 automated tests passed
-- V1.0: 69 regression tests passed
-- 15 Windows performance measurements verified
-- 14 V1.0 snapshot files verified using SHA256
-- Independent review: CONDITIONAL PASS
-- Production release: NOT APPROVED
+| Version | Recorded result | Verification scope |
+| --- | ---: | --- |
+| V1.1 | **117/117** | Automated tests on Windows with Python 3.13.14 |
+| V1.1 | **3/3** | Real Codex MCP tool calls using local services and simulated orders where applicable |
+| V1.1 | **15/15** | Windows benchmark measurements below 5 seconds each |
+| V1.1 | **8/8** | Local Docker security regression checks |
+| V1.1 | **6/6** | HTTP API key authentication checks |
+| V1.2 feature branch | **21/21** | Offline tests covering 12 SQLAlchemy adapter cases and 9 migration contract cases |
+
+Earlier verification covered 69 passing V1.0 regression tests and SHA-256 checks of 14 V1.0 snapshot files.
+
+## V1.2 case study
+
+[Safe Database Migration -- English engineering case study](https://github.com/boniyu112-del/order-reconciliation-engine/blob/feature/v1.2.0-database-migrations/case-studies/SAFE_DATABASE_MIGRATION.md)
+
+The V1.2 milestone covers offline acceptance of the **SQLAlchemy 2.x** metadata adapter only. It checks a fixed five-column projection and converts rows to tuples while leaving transaction control with the caller. Real database migration, Alembic execution, adoption of an existing database, and production deployment remain **NOT APPROVED**.
+
+## V1.1 architecture
+
+```mermaid
+flowchart TD
+    Codex[Codex] --> Client[MCP Client]
+    Client -->|Local STDIO| Server["MCP Server / history_candidate"]
+    Server -->|calculate_reconciliation| Core["Python Core / reconcile_orders"]
+    Server -->|get_reconciliation_history / authenticated GET| API[FastAPI]
+    HTTP[HTTP clients] --> API
+    API -->|Compare orders| Core
+    API -->|Save or fetch a run| Store[Reconciliation store]
+    Store -->|Database connection| DB[(PostgreSQL 17)]
+```
+
+The MCP server answers `get_server_info` locally. Its history tool reads a saved result through the API. Only the API persistence path uses the database store.
+
+## AI application engineering
+
+- **Tool design.** Expose deterministic Python calculations to Codex and keep authenticated history access behind the API. The [MCP acceptance report](docs/MCP_ACCEPTANCE_REPORT.md) records what the agent actually returned.
+- **AI-assisted development.** Codex assisted with implementation, debugging, and documentation. Human reviewers approved the scope and evaluated the execution evidence at each acceptance gate.
+- **SDD and TDD.** Specification-driven development (SDD) links requirements to tasks and acceptance criteria. Test-driven development (TDD) uses failing cases to guide implementation and frozen tests to guard against regressions.
 
 ## MCP integration
 
@@ -126,22 +160,34 @@ Performance measurements are environment-dependent and are not guaranteed on oth
 
 ```text
 order-reconciliation-engine/
-├── README.md
-├── AGENTS.md
-├── src/
-│   └── reconciliation.py
-├── tests/
-│   ├── test_orders.py
-│   ├── test_reconciliation.py
-│   └── benchmark_orders.py
-└── docs/
-    ├── CHANGE_REQUEST.md
-    └── v1.1/
-        ├── PRD.md
-        ├── SPEC.md
-        ├── PLAN.md
-        ├── TASKS.md
-        └── V11_FINAL_ACCEPTANCE_REPORT.md
+|-- README.md
+|-- AGENTS.md
+|-- src/
+|   |-- reconciliation.py          # Deterministic comparison
+|   |-- reconciliation_store.py    # Save and retrieve runs
+|   `-- database.py                # PostgreSQL connections
+|-- api/main.py                    # FastAPI routes and authentication
+|-- mcp_server/
+|   |-- server.py                  # Server information
+|   `-- history_candidate.py       # Three-tool STDIO server
+|-- Dockerfile
+|-- Dockerfile.api.candidate
+|-- compose.yaml
+|-- compose.api.candidate.yaml
+|-- tests/                         # Selected test and benchmark files
+|   |-- test_orders.py
+|   |-- test_reconciliation.py
+|   |-- test_api_auth.py
+|   |-- test_reconciliation_store.py
+|   |-- test_mcp_calculation.py
+|   |-- test_mcp_server.py
+|   `-- benchmark_orders.py
+`-- docs/
+    |-- CHANGE_REQUEST.md
+    |-- DEPLOYMENT.md
+    |-- MCP_GUIDE.md
+    |-- MCP_ACCEPTANCE_REPORT.md
+    `-- v1.1/                      # PRD, SPEC, PLAN, TASKS and acceptance report
 ```
 
 ## Engineering Evidence / 工程验证
